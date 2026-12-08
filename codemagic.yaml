@@ -1,37 +1,28 @@
 workflows:
-  android-apk:
-    name: Mostaqbalak Android APK
-    max_build_duration: 30
+  mostaqbalak-android:
+    name: mostaqbalak-android
     instance_type: mac_mini_m2
+    max_build_duration: 60
     environment:
-      java: 17
+      node: 22
+      java: 21
+      vars:
+        CI: "true"
     scripts:
-      - name: Sync Web Bundle (if Node is available)
+      - name: Install dependencies
+        script: npm install
+      - name: Build web app
+        script: npm run build
+      - name: Add Android platform and sync
         script: |
-          if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
-            npm ci || npm install
-            npm run build
-            rm -rf android/app/src/main/assets/www
-            mkdir -p android/app/src/main/assets/www
-            cp -R dist/* android/app/src/main/assets/www/
-            rm -f android/app/src/main/assets/www/*.zip
+          if [ ! -d android ]; then
+            npx cap add android
           fi
-      - name: Setup Gradle Wrapper
-        script: |
-          cd android
-          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            if command -v gradle >/dev/null 2>&1; then
-              gradle wrapper --gradle-version 8.9
-            fi
-          fi
-          chmod +x gradlew || true
-      - name: Build Android APKs (Release & Debug)
+          npx cap sync android
+      - name: Build Android APK (Debug)
         script: |
           cd android
-          if [ -f gradlew ]; then
-            ./gradlew assembleRelease assembleDebug --no-daemon
-          else
-            gradle assembleRelease assembleDebug --no-daemon
-          fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
     artifacts:
-      - android/app/build/outputs/apk/**/*.apk
+      - android/app/build/outputs/**/*.apk
