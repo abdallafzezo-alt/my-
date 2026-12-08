@@ -1,0 +1,69 @@
+workflows:
+  android-capacitor-apk:
+    name: Build Android APK (Capacitor)
+    max_build_duration: 45
+    instance_type: linux_x2
+    environment:
+      java: 21
+      node: 22
+      vars:
+        # اختياري: ضع رابط الخادم المنشور هنا إذا أردت تشغيل المساعد الذكي Gemini من داخل تطبيق الأندرويد
+        VITE_API_BASE_URL: ""
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm install --legacy-peer-deps
+
+      - name: Build web application
+        script: |
+          npm run build
+
+      - name: Initialize & configure Capacitor Android project
+        script: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Ensure Android 11+ System TTS & Internet permissions in AndroidManifest.xml
+        script: |
+          node -e '
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(manifestPath, "utf8");
+          if (!xml.includes("android.permission.INTERNET")) {
+            xml = xml.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <application");
+          }
+          if (!xml.includes("android.intent.action.TTS_SERVICE")) {
+            const ttsQueries = "    <queries>\n        <intent>\n            <action android:name=\"android.intent.action.TTS_SERVICE\" />\n        </intent>\n    </queries>\n";
+            xml = xml.replace("</manifest>", ttsQueries + "</manifest>");
+          }
+          fs.writeFileSync(manifestPath, xml, "utf8");
+          '
+
+      - name: Ensure Android SDK platform and licenses
+        script: |
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            sdkmanager "platforms;android-37" "build-tools;37.0.0" >/dev/null 2>&1 || true
+          fi
+
+      - name: Generate Android launcher icons (optional)
+        script: |
+          if [ -f "public/pwa-512x512.png" ]; then
+            mkdir -p assets
+            cp public/pwa-512x512.png assets/icon-only.png
+            cp public/pwa-512x512.png assets/icon-foreground.png
+            cp public/pwa-512x512.png assets/splash.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#6D28D9' --splashBackgroundColor '#F9F8FC' || true
+          fi
+
+      - name: Build Android Debug APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+    artifacts:
+      - android/app/build/outputs/**/*.apk
+      - android/app/build/outputs/**/*.aab

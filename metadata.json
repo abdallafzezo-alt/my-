@@ -1,0 +1,6 @@
+{
+  "name": "سكاشن التعاون الزراعي",
+  "description": "منصة تعليمية تفاعلية لدراسة سكاشن المعهد العالي للتعاون الزراعي مع قارئ ذكي، بطاقات مقارنة، مخططات قابلة للتكبير، واختبارات تفاعلية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

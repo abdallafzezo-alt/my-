@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6D28D9" />
+      <stop offset="55%" stop-color="#5B21B6" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="28" y="28" width="456" height="456" rx="90" stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+  <!-- Open Book Base -->
+  <path d="M116 332C116 318.745 126.745 308 140 308H232C245.255 308 256 318.745 256 332V388C240 374 214 368 186 368H128C121.373 368 116 362.627 116 356V332Z" fill="#FFFFFF" fill-opacity="0.95" />
+  <path d="M396 332C396 318.745 385.255 308 372 308H280C266.745 308 256 318.745 256 332V388C272 374 298 368 326 368H384C390.627 368 396 362.627 396 356V332Z" fill="#F3E8FF" fill-opacity="0.92" />
+  <!-- Agricultural Sprout / Leaf emerging from center -->
+  <path d="M256 296V166" stroke="#D1FAE5" stroke-width="14" stroke-linecap="round" />
+  <path d="M256 238C256 178 308 134 368 136C364 198 318 242 256 238Z" fill="url(#leafGrad)" />
+  <path d="M256 266C256 214 210 176 154 178C158 232 200 270 256 266Z" fill="#A7F3D0" />
+  <circle cx="256" cy="134" r="14" fill="#FDE68A" />
+</svg>
